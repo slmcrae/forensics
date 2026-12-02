@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T17:46:03.729455Z",
+  "_captured_run_id": "r_a4588443181849769242a9b8caa6d1e2",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.DELIVERIES created, with 16 rows and 4 columns.",
+    "NOTE: PROC PRINT completed: 8 observations printed, 4 variables",
+    "NOTE: PROC TTEST data=WORK.DELIVERIES"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

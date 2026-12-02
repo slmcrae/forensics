@@ -1,0 +1,118 @@
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     1
+
+                                                Order_    Customer_       order_    delivery_
+                           Obs     Order_ID      Type         ID            date       date
+
+                             1    1230000001       2         1001      03JUL2017    05JUL2017
+                             2    1230000002       3         1002      06JUL2017    09JUL2017
+                             3    1230000003       1         1003      09JUL2017    13JUL2017
+                             4    1230000004       2         1004      12JUL2017    17JUL2017
+                             5    1230000005       3         1005      15JUL2017    17JUL2017
+                             6    1230000006       1         1006      18JUL2017    19JUL2017
+                             7    1230000007       2         1007      21JUL2017    23JUL2017
+                             8    1230000008       3         1008      24JUL2017    27JUL2017
+                             9    1230000009       1         1009      27JUL2017    31JUL2017
+                            10    1230000010       2         1010      30JUL2017    04AUG2017
+                            11    1230000011       3         1011      02AUG2017    04AUG2017
+                            12    1230000012       1         1012      05AUG2017    06AUG2017
+                            13    1230000013       2         1013      08AUG2017    10AUG2017
+                            14    1230000014       3         1014      11AUG2017    14AUG2017
+                            15    1230000015       1         1015      14AUG2017    18AUG2017
+                            16    1230000016       2         1016      17AUG2017    22AUG2017
+                            17    1230000017       3         1017      20AUG2017    22AUG2017
+                            18    1230000018       1         1018      23AUG2017    24AUG2017
+                            19    1230000019       2         1019      26AUG2017    28AUG2017
+                            20    1230000020       3         1020      29AUG2017    01SEP2017
+                            21    1230000021       1         1021      01SEP2017    05SEP2017
+                            22    1230000022       2         1022      04SEP2017    09SEP2017
+                            23    1230000023       3         1023      07SEP2017    09SEP2017
+                            24    1230000024       1         1024      10SEP2017    11SEP2017
+
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     2
+
+                                                  The MEANS Procedure
+
+                                           Analysis Variable : delivery_time
+
+                            N            Mean         Std Dev         Minimum         Maximum
+                           ------------------------------------------------------------------
+                           16       2.5000000       1.1547005       1.0000000       4.0000000
+                           ------------------------------------------------------------------
+
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     3
+
+                                                      Order_    Customer_    delivery_
+                                 Obs     Order_ID      Type         ID          time
+
+                                   1    1230000002       3         1002          3
+                                   2    1230000003       1         1003          4
+                                   5    1230000008       3         1008          3
+                                   6    1230000009       1         1009          4
+                                   9    1230000014       3         1014          3
+                                  10    1230000015       1         1015          4
+                                  13    1230000020       3         1020          3
+                                  14    1230000021       1         1021          4
+
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     4
+
+                                                  The MEANS Procedure
+
+                                           Analysis Variable : delivery_time
+
+                                 N
+                 Order_Type    Obs     N            Mean         Std Dev         Minimum         Maximum
+               -----------------------------------------------------------------------------------------
+                          1      8     8       2.5000000       1.6035675       1.0000000       4.0000000
+
+                          3      8     8       2.5000000       0.5345225       2.0000000       3.0000000
+               -----------------------------------------------------------------------------------------
+
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     5
+
+                                                  The TTEST Procedure
+                                                Variable:  delivery_time
+
+                 Order_Type  Method                N      Mean   Std Dev   Std Err   Minimum   Maximum
+                 ----------  -------------  --------  --------  --------  --------  --------  --------
+                 1                                 8    2.5000    1.6036    0.5669    1.0000    4.0000
+                 3                                 8    2.5000    0.5345    0.1890    2.0000    3.0000
+                 Diff (1-2)  Pooled                          0    1.1952    0.5976                    
+                 Diff (1-2)  Satterthwaite                   0              0.5976                    
+
+                                                         95% CL Mean                  95% CL Std Dev
+                 Order_Type  Method             Mean     Lower     Upper   Std Dev     Lower     Upper
+                 ----------  -------------  --------  --------  --------  --------  --------  --------
+                 1                            2.5000    1.1594    3.8406    1.6036    1.0602    3.2637
+                 3                            2.5000    2.0531    2.9469    0.5345    0.3534    1.0879
+                 Diff (1-2)  Pooled                0   -1.2818    1.2818    1.1952    0.8751    1.8850
+                 Diff (1-2)  Satterthwaite         0   -1.3632    1.3632                              
+
+                                 Method         Variances        DF   t Value  Pr > |t|
+                                 -------------  ---------  --------  --------  --------
+                                 Pooled         Equal            14      0.00    1.0000
+                                 Satterthwaite  Unequal      8.5366      0.00    1.0000
+
+                                                 Equality of Variances              
+
+                                    Method      Num DF    Den DF   F Value    Pr > F
+                                    --------  --------  --------  --------  --------
+                                    Folded F         7         7      9.00    0.0096
+
+                                                   The Jenner System             17:45 Wednesday, December 2, 2026     6
+
+                                                  The TTEST Procedure
+                                                Variable:  delivery_time
+
+                                      N      Mean   Std Dev   Std Err   Minimum   Maximum
+                               --------  --------  --------  --------  --------  --------
+                                     16    2.5000    1.1547    0.2887    1.0000    4.0000
+
+                                            95% CL Mean                  95% CL Std Dev
+                                   Mean     Lower     Upper   Std Dev     Lower     Upper
+                               --------  --------  --------  --------  --------  --------
+                                 2.5000    1.8847    3.1153    1.1547    0.8530    1.7871
+
+                                                    DF   t Value  Pr > |t|
+                                              --------  --------  --------
+                                                    15     -1.73    0.1038
+

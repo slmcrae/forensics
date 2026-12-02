@@ -1,0 +1,279 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* from Chapter 16 of Learning SAS by Example */
+4
+5          libname learn ".";
+NOTE: Library LEARN assigned path=..
+6          run;
+7
+8          /* blood.txt is not in the repo: sample rows are supplied inline instead */
+9          data learn.blood;
+10         input Subject Gender $ BloodType $ AgeCat $ WBC RBC Cholesterol;
+11         datalines;
+28         ;
+29         run;
+NOTE: DATA LEARN.BLOOD
+
+NOTE: Processing inline DATALINES (16 lines)
+
+NOTE: The data set LEARN.BLOOD has 16 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+30
+31         proc sort data = learn.blood out = Blood;
+32         by Gender;
+33         run;
+NOTE: PROC SORT data=LEARN.BLOOD
+
+NOTE: There were 16 observations read from the data set LEARN.BLOOD.
+NOTE: The data set WORK.BLOOD has 16 observations and 7 variables.
+NOTE: PROC SORT statement used.
+34         proc means data = Blood n nmiss mean median
+35         min max maxdec = 1;
+36         by Gender;
+37         var RBC WBC;
+38         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+39         /* or using class without a proc sort step first: */
+40
+41         proc format;
+42         	value Chol_Group
+43         	low -< 200 = "Low"
+44         	200 - high = "High";
+45         run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT Chol_Group defined (2 ranges).
+46         /* proc format first creates buckets with labels for high and low cholesterol*/
+47         proc means data = learn.blood n nmiss mean median
+48         min max maxdec = 1;
+49         class Cholesterol;
+50         	format Cholesterol Chol_Group.;
+51         var RBC WBC;
+52         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+53
+54         /* Summary stats as a SAS data set */
+55         proc means data = learn.blood noprint;
+56         var RBC WBC;
+57         output out = My_Summary mean = MeanRBC MeanWBC;
+58         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.MY_SUMMARY has 1 observations and 4 variables.
+NOTE: PROC MEANS statement used.
+59         title "Listing of My_Summary";
+60         proc print data = My_Summary noobs;
+61         run;
+NOTE: PROC PRINT data=WORK.MY_SUMMARY
+
+NOTE: PROC PRINT completed: 1 observations printed, 4 variables
+
+NOTE: There were 1 observations read from the data set WORK.MY_SUMMARY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+62
+63         /* Output other statistics with proc means */
+64         proc means data = learn.blood noprint;
+65         var RBC WBC;
+66         output out = Many_Stats
+67         	mean =
+68         	n =
+69         	nmiss =
+70         	median = /autoname;
+71         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.MANY_STATS has 1 observations and 10 variables.
+NOTE: PROC MEANS statement used.
+72
+73         /* To use a BY statement in proc means, the data must first be sorted by the same variable*/
+74         proc sort data = learn.blood out = Blood_by_Gender;
+75         by Gender;
+76         run;
+NOTE: PROC SORT data=LEARN.BLOOD
+
+NOTE: There were 16 observations read from the data set LEARN.BLOOD.
+NOTE: The data set WORK.BLOOD_BY_GENDER has 16 observations and 7 variables.
+NOTE: PROC SORT statement used.
+77
+78         proc means data = Blood_by_Gender noprint;
+79         by Gender;
+80         var RBC WBC;
+81         output out = By_Gender
+82         	n =
+83         	mean = /autoname;
+84         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.BY_GENDER has 2 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+85
+86         /* Same as above but with class statement and no pre-sorting */
+87         proc means data = learn.blood noprint nway; /* use nway after noprint to remove "grand mean" */
+88         class Gender;
+89         var RBC WBC;
+90         output out = By_Gender
+91         	n =
+92         	mean = /autoname;
+93         run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.BY_GENDER has 2 observations and 7 variables.
+NOTE: PROC MEANS statement used.
+94
+95         title "Listing of dataset with Many stats";
+96         proc print data = By_Gender noobs;
+97         run;
+NOTE: PROC PRINT data=WORK.BY_GENDER
+
+NOTE: PROC PRINT completed: 2 observations printed, 7 variables
+
+NOTE: There were 2 observations read from the data set WORK.BY_GENDER.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+98
+99         /* Two class variables */
+100        proc means data = learn.blood noprint chartype;
+101        class Gender AgeCat;
+102        var RBC WBC;
+103        output out = Summary
+104        	n =
+105        	mean = /autoname;
+106        run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.SUMMARY has 9 observations and 8 variables.
+NOTE: PROC MEANS statement used.
+107
+108        title "Using 2 class variables";
+109        proc print data = Summary;
+110        run;
+NOTE: PROC PRINT data=WORK.SUMMARY
+
+NOTE: PROC PRINT completed: 9 observations printed, 8 variables
+
+NOTE: There were 9 observations read from the data set WORK.SUMMARY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+111
+112        /* use _TYPE_ to select particular group breakdowns */
+113        proc print data = Summary (drop = _freq_) noobs;
+114        where _type_ = "10";
+115        run;
+NOTE: PROC PRINT data=WORK.SUMMARY
+
+NOTE: PROC PRINT completed: 2 observations printed, 7 variables
+
+NOTE: There were 2 observations read from the data set WORK.SUMMARY.
+      WHERE _type_='10';
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+116
+117        /* using data step to create separate summary data sets */
+118        data Grand(drop = Gender AgeCat)
+119        	By_Gender(drop = AgeCat)
+120        	By_Age(drop = Gender)
+121        	Cellmeans;
+122        set Summary;
+123        drop _type_;
+124        rename _freq_ = Number;
+125        if _type_ = '00' then output Grand;
+126        else if _type_ ='01' then output By_Age;
+127        else if _type_ = '10' then output By_Gender;
+128        else if _type_ = '11' then output Cellmeans;
+129        run;
+NOTE: DATA WORK.GRAND WORK.BY_GENDER WORK.BY_AGE WORK.CELLMEANS
+
+NOTE: Multi-output DATA step splits stream into: Grand By_Gender By_Age Cellmeans
+
+NOTE: There were 9 observations read from the data set WORK.SUMMARY.
+NOTE: The data set WORK.GRAND has 1 observations and 5 variables.
+NOTE: The data set WORK.BY_GENDER has 2 observations and 6 variables.
+NOTE: The data set WORK.BY_AGE has 2 observations and 6 variables.
+NOTE: The data set WORK.CELLMEANS has 4 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+130
+131        title "Listing of data set Grand";
+132        proc print data = Grand;
+133        run;
+NOTE: PROC PRINT data=WORK.GRAND
+
+NOTE: PROC PRINT completed: 1 observations printed, 5 variables
+
+NOTE: There were 1 observations read from the data set WORK.GRAND.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+134        title "Listing of data set By_Gender";
+135        proc print data = By_Gender;
+136        run;
+NOTE: PROC PRINT data=WORK.BY_GENDER
+
+NOTE: PROC PRINT completed: 2 observations printed, 6 variables
+
+NOTE: There were 2 observations read from the data set WORK.BY_GENDER.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+137        title "Listing of data set By_Age";
+138        proc print data = By_Age;
+139        run;
+NOTE: PROC PRINT data=WORK.BY_AGE
+
+NOTE: PROC PRINT completed: 2 observations printed, 6 variables
+
+NOTE: There were 2 observations read from the data set WORK.BY_AGE.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+140        title "Listing of data set Cellmeans";
+141        proc print data = Cellmeans;
+142        run;
+NOTE: PROC PRINT data=WORK.CELLMEANS
+
+NOTE: PROC PRINT completed: 4 observations printed, 7 variables
+
+NOTE: There were 4 observations read from the data set WORK.CELLMEANS.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+143
+144        /* Selecting different statistics for each variable */
+145        proc means data = learn.blood noprint nway;
+146        class Gender AgeCat;
+147        output out = Summary(drop = _:) /* _: refers to all variables beginning with "_" */
+148        	mean(RBC WBC) =
+149        	n(RBC WBC Cholesterol)=
+150        	median(Cholesterol)= /autoname;
+151        run;
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.SUMMARY has 4 observations and 8 variables.
+NOTE: PROC MEANS statement used.
+152
+153        proc print data = Summary;
+154        run;
+NOTE: PROC PRINT data=WORK.SUMMARY
+
+NOTE: PROC PRINT completed: 4 observations printed, 8 variables
+
+NOTE: There were 4 observations read from the data set WORK.SUMMARY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+155
+156        /* Printing all possibilities of your class variables */
+157        title "Demonstrating PRINTALLTYPES";
+158        proc means data = learn.blood printalltypes;
+159        class Gender AgeCat;
+160        var RBC WBC Cholesterol;
+161        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+162
+163

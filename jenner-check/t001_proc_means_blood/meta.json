@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_proc_means_blood",
+  "source_file": "proc_means_examples.sas",
+  "source_blob_sha": "98a5fa4cefdb666fbbe4c5d724ec34462368fac3",
+  "source_commit": "6527c5c64b9b43f3c9bdf5caa1f5e579a76d4e1c",
+  "notes": "Chapter 16 PROC MEANS walkthrough (BY, CLASS, NWAY, _TYPE_ splits, AUTONAME, PRINTALLTYPES); blood.txt is not in the repo so 16 inline sample rows replace the INFILE data step; libname points at the working directory."
+}

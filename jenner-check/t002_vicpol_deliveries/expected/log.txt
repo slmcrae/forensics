@@ -1,0 +1,92 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* qtr1_2007 is not in the repo: sample rows are supplied inline instead */
+4          libname testLib ".";
+NOTE: Library TESTLIB assigned path=..
+5
+6          data testLib.qtr1_2007;
+7          input Order_ID Order_Type Customer_ID order_date delivery_date;
+8          format order_date delivery_date date9.;
+9          datalines;
+34         ;
+35         run;
+NOTE: DATA TESTLIB.QTR1_2007
+
+NOTE: Processing inline DATALINES (24 lines)
+
+NOTE: The data set TESTLIB.QTR1_2007 has 24 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36
+37         proc print data = testLib.qtr1_2007;
+38         run;
+NOTE: PROC PRINT data=TESTLIB.QTR1_2007
+
+NOTE: PROC PRINT completed: 24 observations printed, 5 variables
+
+NOTE: There were 24 observations read from the data set TESTLIB.QTR1_2007.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+39
+40         proc sql;
+41         create table deliveries as
+42         select Order_ID, Order_Type, Customer_ID, (delivery_date - order_date) as delivery_time
+43         from testLib.qtr1_2007
+44         where Order_Type eq 1 or Order_Type eq 3
+45         ;
+46         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DELIVERIES created, with 16 rows and 4 columns.
+NOTE: PROC SQL statement used.
+47
+48         proc means data = deliveries;
+49         var delivery_time;
+50
+51         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+52
+53         proc print data= deliveries;
+54         where delivery_time > 2.5;
+55         run;
+NOTE: PROC PRINT data=WORK.DELIVERIES
+
+NOTE: PROC PRINT completed: 8 observations printed, 4 variables
+
+NOTE: There were 8 observations read from the data set WORK.DELIVERIES.
+      WHERE delivery_time>2.5;
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+56
+57         proc means data = deliveries;
+58         class Order_Type;
+59         var delivery_time;
+60         run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+61
+62         proc ttest data = deliveries;
+63         class Order_Type;
+64         var delivery_time;
+65         run;
+NOTE: PROC TTEST data=WORK.DELIVERIES
+
+NOTE: ODS plot written: ./ods_output/ttest_summarypanel.svg
+NOTE: ODS plot written: ./ods_output/ttest_qqplot.svg
+NOTE: PROC TTEST ODS Graphics generated.
+NOTE: PROC TTEST statement used.
+66
+67         proc ttest data = deliveries h0=3;
+68         var delivery_time;
+69         run;
+NOTE: PROC TTEST data=WORK.DELIVERIES
+
+NOTE: ODS plot written: ./ods_output/ttest_summarypanel1.svg
+NOTE: ODS plot written: ./ods_output/ttest_qqplot1.svg
+NOTE: PROC TTEST ODS Graphics generated.
+NOTE: PROC TTEST statement used.

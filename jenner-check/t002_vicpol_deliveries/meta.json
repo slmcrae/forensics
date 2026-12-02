@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_vicpol_deliveries",
+  "source_file": "VicPol_pract_1.sas",
+  "source_blob_sha": "c06a7dc5eefd1cdcf47aa9bcfbb70f49d91e8dd0",
+  "source_commit": "6527c5c64b9b43f3c9bdf5caa1f5e579a76d4e1c",
+  "notes": "Delivery-time practice: PROC SQL derived delivery_time, PROC MEANS with CLASS, PROC TTEST two-sample and H0=3 one-sample; the Orion qtr1_2007 table is not in the repo so 24 inline rows replace it. Later part of the file (Orion customer_dim steps) not included."
+}
